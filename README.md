@@ -5,8 +5,14 @@
 <br>
 
 <div align="center">
-    <a href="https://www.alphaxiv.org/abs/2611.34292" target="_blank">📄 <b>Paper</b></a> •
-    <a href="https://huggingface.co/datasets/Eurayka/WebVibe-32K" target="_blank">🤗 <b>Dataset</b></a> •
+
+<a href="https://arxiv.org/abs/2611.34292"><img src="https://img.shields.io/badge/arXiv-2611.34292-b31b1b?style=flat-square&logo=arxiv&logoColor=white" alt="arXiv: 2611.34292"></a>
+<a href="https://huggingface.co/datasets/Eurayka/WebVibe-32K"><img src="https://img.shields.io/badge/Dataset-WebVibe--32K-ffcc4d?style=flat-square&logo=huggingface&logoColor=black" alt="Dataset: WebVibe-32K"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1B3A6B?style=flat-square" alt="License: MIT"></a>
+
+</div>
+
+<div align="center">
     <a href="#highlights">✨ <b>Highlights</b></a> •
     <a href="#getting-started">🚀 <b>Getting Started</b></a> •
     <a href="#citation">📖 <b>Citation</b></a> •
