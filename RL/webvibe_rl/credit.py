@@ -1,10 +1,10 @@
 """Token credit on negative rows.
 
-``w = 1 + (alpha - 1) * resp``. With a verified repair (e3, e4) it is divided
-by its masked mean so a negative row keeps the same total weight as plain
-GRPO, and ``resp`` is 1 on changed lines (diff) or the hunk's replay gain
-scaled by the best gain (hunk). e1-2 takes ``resp`` from ``blame`` and keeps
-the raw weights.
+``w = 1 + (alpha - 1) * resp``. With a verified repair it is divided by its
+masked mean so a negative row keeps the same total weight as plain GRPO, and
+``resp`` is 1 on changed lines (diff) or the hunk's replay gain scaled by the
+best gain (hunk). Blame credit takes ``resp`` from ``blame`` and keeps the
+raw weights.
 """
 from __future__ import annotations
 
@@ -94,7 +94,7 @@ def responsibility_per_token(token_lines: list[int], owned: dict[int, float]) ->
 
 
 def raw_weights(resp: list[float], alpha: float) -> list[float]:
-    """``1 + (alpha - 1) * resp`` without rescaling (e1-2): blamed tokens get more push."""
+    """``1 + (alpha - 1) * resp`` without rescaling: blamed tokens get more push."""
     if alpha < 1:
         raise ValueError("alpha must be >= 1 so changed tokens are not down-weighted")
     return [1.0 + (alpha - 1.0) * value for value in resp]

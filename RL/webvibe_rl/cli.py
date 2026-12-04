@@ -88,7 +88,7 @@ def _score(site_id: str, contract_dir: str, html_file: str, shots_dir: str) -> d
 
 
 def _regions(site_id: str, contract_dir: str) -> dict:
-    """Teacher region boxes and crops for e1-1."""
+    """Teacher region boxes and crops."""
     from . import region
     site, cdir = Site(site_id), Path(contract_dir)
     t = time.time()

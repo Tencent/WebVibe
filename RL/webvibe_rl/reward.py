@@ -4,7 +4,7 @@ g: the page loads, mounts and shows text.  F: fraction of counted contract
 steps whose action and semantic checks pass; WVB200-HARD by default, see
 ``replay.run`` (WVRL_F_MODE=loose for the old verdicts).  V: IWR-Bench low-level score (page OCR
 Levenshtein and DINOv2 cosine) over distinct pages the student actually
-reached.  With WVRL_VISUAL_REGION=1 (e1-1) passed in-page steps are also
+reached.  With WVRL_VISUAL_REGION=1 passed in-page steps are also
 scored on the region their checks point at (see ``region``).  Pass a Judge to
 use the MLLM instead.
 """
@@ -123,8 +123,8 @@ def score(html: str | None, contract: dict, contract_dir: Path, resources: Path,
     """V is the MLLM judge when `judge` is given (a JudgeError aborts the sample).
     Otherwise V is the IWR-Bench low-level score and does not call a model service.
 
-    ``regions`` and ``trace`` default off, so this is the original e1 score.
-    e1-1 / e1-2 opt in from the CLI; a stray WVRL_VISUAL_REGION does not.
+    ``regions`` and ``trace`` default off, so a direct call stays on the page score.
+    A stray WVRL_VISUAL_REGION does not turn region scoring on.
     ``sdpo`` records the interaction trace and, when teacher regions exist,
     region scores for the teacher prompt. It does not change F or V."""
     if html is None:

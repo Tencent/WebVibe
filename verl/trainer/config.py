@@ -199,7 +199,7 @@ class AlgorithmConfig:
     detached_oracle_advantage: bool = False
     """Overwrite the oracle row with a detached positive anchor."""
     detached_oracle_sigma_normalize: bool = False
-    """e6 turns this on. e1 leaves it off."""
+    """Put the detached oracle anchor on the same z-score scale as the policy rows."""
     detached_oracle_advantage_scale: float = 2.0
     """Base magnitude of the detached oracle anchor."""
     detached_oracle_use_directional_gain: bool = False

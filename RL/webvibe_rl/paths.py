@@ -14,34 +14,44 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-_CANDIDATE_ROOTS = (
-    os.environ.get("WEBVIBE_WORKSPACE", ""),
-    "/workspace/tencenjiang",
-    "/mnt/sn-or-0004/youtu-vl/tencenjiang",
-)
+def repo_root() -> Path:
+    env = os.environ.get("WEBVIBE_ROOT", "").strip()
+    if env:
+        return Path(env).expanduser().resolve()
+    return Path(__file__).resolve().parents[2]
 
 
 def workspace() -> Path:
-    for candidate in _CANDIDATE_ROOTS:
-        if candidate and Path(candidate, "WebVibe").is_dir():
-            return Path(candidate)
-    raise FileNotFoundError("cannot find the tencenjiang workspace")
+    """Repository root. Kept under the old name for callers."""
+    return repo_root()
+
+
+def data_root() -> Path:
+    env = os.environ.get("WEBVIBE_DATA_ROOT", "").strip()
+    if not env:
+        raise FileNotFoundError("set WEBVIBE_DATA_ROOT to the directory that contains site batches")
+    return Path(env).expanduser().resolve()
 
 
 def sft_gen_dir() -> Path:
-    return workspace() / "WebVibe" / "SFT_Gen"
+    """Historical name for the on-disk site-batch root."""
+    return data_root()
 
 
 def rl_dir() -> Path:
-    return workspace() / "WebVibe" / "RL"
+    return repo_root() / "RL"
 
 
 def localize(path: str) -> Path:
-    """Rewrite a path recorded on another machine onto this workspace."""
-    match = re.search(r"/WebVibe/.*$", path)
-    if not match:
-        return Path(path)
-    return workspace() / match.group(0).lstrip("/")
+    """Map a path from another checkout onto this one when it points at WebVibe/."""
+    text = str(path)
+    candidate = Path(text)
+    if candidate.exists():
+        return candidate
+    match = re.search(r"/WebVibe/(.*)$", text)
+    if match:
+        return repo_root() / match.group(1)
+    return candidate
 
 
 _BATCH_MAP: dict[str, str] | None = None
@@ -73,12 +83,12 @@ class Site:
 
     @property
     def source_dir(self) -> Path:
-        return sft_gen_dir() / "output" / self.source_batch / self.site_id
+        return data_root() / self.source_batch / self.site_id
 
     @property
     def hashed_dir(self) -> Path:
         batch = repair_batch(self.site_id) or self.hashed_batch
-        return sft_gen_dir() / "output" / batch / self.site_id
+        return data_root() / batch / self.site_id
 
     @property
     def contract_path(self) -> Path:

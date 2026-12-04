@@ -116,18 +116,17 @@ def page_score(ocr_text: float, dino: float) -> dict[str, float]:
 
 
 def _worker_python() -> str:
-    from .paths import workspace
-
-    return os.environ.get("WVRL_METRIC_PY") or str(workspace() / "miniconda3/envs/orarl/bin/python")
+    python = os.environ.get("WVRL_METRIC_PY", "").strip()
+    if not python:
+        raise RuntimeError("set WVRL_METRIC_PY to the interpreter that has easyocr and torch")
+    return python
 
 
 def _worker_env() -> dict[str, str]:
-    from .paths import workspace
-
     env = dict(os.environ)
     # The worker picks one GPU itself. An empty mask here would force CPU.
     env.pop("CUDA_VISIBLE_DEVICES", None)
-    root = str(workspace() / "WebVibe/RL")
+    root = str(Path(__file__).resolve().parents[1])
     env["PYTHONPATH"] = root + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     return env
 

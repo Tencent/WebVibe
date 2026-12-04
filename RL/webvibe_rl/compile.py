@@ -104,19 +104,9 @@ def _semantic_action(page: Page, action: dict) -> dict:
 
 
 def _teacher_check(page: Page, assertion: dict) -> str | None:
-    """Original testid check on the teacher page, to flag unreliable steps."""
-    import sys
-
-    from .paths import sft_gen_dir
-
-    if str(sft_gen_dir()) not in sys.path:
-        sys.path.insert(0, str(sft_gen_dir()))
-    from webvibe.replay import check  # noqa: PLC0415
-
-    try:
-        return check(page, assertion)
-    except (PlaywrightError, PlaywrightTimeout, KeyError, TypeError) as error:
-        return str(error).splitlines()[0][:200]
+    """Teacher-page check. This release scores with browser replay, not test ids."""
+    del page, assertion
+    return "teacher testid check is not included in this release"
 
 
 def compile_site(site: Site, out_dir: Path, *, browser=None) -> dict:

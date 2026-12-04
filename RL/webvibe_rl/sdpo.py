@@ -1,16 +1,13 @@
-"""Interactive self-distillation context (e1-3).
+"""Interactive-SDPO teacher context.
 
-The reward stays the e1 page score. What this adds is a privileged trace the
-same actor rereads while scoring the student's own response tokens: every
-step's expected text change against the change that actually happened, the
-code-blame weights, and (when ``WVRL_SDPO_IMAGES`` > 0) a transition picture
-of the worst steps. The picture is one 2×2 shot — teacher before/after on
-top, student before/after below — so the teacher forward gains one image,
-not four.
+The reward stays the replay page score. The same actor rereads each rollout
+with that rollout's page screenshots, in the same order as the reference
+screenshots, then the interaction trace: every step's expected text change
+against the change that actually happened, and the code-blame weights. A page
+that did not render gets the error text and no student image.
 
-The response tokens themselves are never re-encoded. e1-3 splices an extra
-user turn in front of the assistant header. e1-4 appends the student renders
-and the trace to that same user turn, before its closing marker.
+The response tokens themselves are never re-encoded. The student renders and
+the trace are appended to the original user turn, before its closing marker.
 """
 from __future__ import annotations
 

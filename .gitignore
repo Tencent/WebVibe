@@ -1,41 +1,17 @@
-# Data, weights, logs, browsers, and secrets stay local.
-SFT/data/
-SFT/outputs/
-SFT/checkpoints/
-SFT_Gen/output/
-SFT_Gen/logs/
-SFT_Gen/resources/asset_cache/
-RL/work/
-RL/swanlab_log/
-RL/wandb/
-RL/ms-playwright/
-RL/env.local.sh
-RL/tea_debug.log
-
 **/__pycache__/
 **/*.py[cod]
 **/.env
+**/.env.*
+**/env.local.sh
 *.log
 
-# Eval datasets, generations, and judge outputs stay on the cluster.
-Eval/**/IWR-Bench-data/
-Eval/**/WebVR-data/
+SFT/data/
+SFT/outputs/
+SFT/checkpoints/
+RL/work/
+RL/swanlab_log/
+RL/wandb/
 Eval/**/datasets/
 Eval/**/results/
-Eval/**/results_*/
 Eval/**/runs/
-Eval/**/smoke/
-Eval/reports/
-Eval/wva_v3_runs/
-Eval/wva_v3_dsv41_no_think_smoke_20261022/
-Eval/WebVibeBench-300/
-Eval/WebVibeBench-300-git/
-Eval/WebVibeBench-300-hf/
-
-# Browser binaries and the local publish staging area.
-SFT_Gen/resources/ms-playwright/
-SFT_Gen/resources/chrome_libs/
-SFT_Gen/resources/fonts/
-SFT_Gen/resources/sysfonts/
-SFT_Gen/docs/v3_codex_plan.md
-SFT_Gen/tmp_agent/
+webvibebench-runs/

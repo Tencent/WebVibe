@@ -972,7 +972,7 @@ class FSDPWorker(Worker):
 
         self._process_multi_modal_inputs(data)
         if os.environ.get("WVRL_SDPO", "") not in ("", "0", "false", "off"):
-            # Builds the privileged teacher turn on this rank's rows. e1 never sets the flag.
+            # Builds the privileged teacher turn on this rank's rows.
             from webvibe_rl.sdpo import attach_batch
 
             attach_batch(data, self.tokenizer, getattr(self, "processor", None))

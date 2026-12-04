@@ -1,5 +1,5 @@
 # Python 3.11.16
-# Interpreter: miniconda3/envs/orarl/bin/python
+# Reinforcement-learning environment. verl is imported from verl/.
 # torch, vllm, ray, deepspeed, transformers, and easyocr are listed below.
 # verl is the local tree in verl/, imported directly. It is not a PyPI package.
 absl-py==2.5.0
@@ -154,7 +154,6 @@ opentelemetry-semantic-conventions==0.66b0
 opentelemetry-semantic-conventions-ai==0.5.1
 orjson==3.12.0
 outlines_core==0.2.11
-packaging @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_packaging_1785888127/work
 pandas==3.0.2
 partial-json-parser==0.2.1.1.post7
 peft==0.19.1

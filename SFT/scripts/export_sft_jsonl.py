@@ -19,11 +19,7 @@ from webvibe_sft.records import training_record  # noqa: E402
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--batch",
-        type=Path,
-        default=Path("/mnt/sn-or-0004/youtu-vl/tencenjiang/WebVibe/SFT_Gen/output/curriculum_batch_100k"),
-    )
+    parser.add_argument("--batch", type=Path, required=True, help="directory of site_*/sft samples")
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
     batch = args.batch

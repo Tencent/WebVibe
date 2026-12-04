@@ -6,7 +6,7 @@ request over a Unix socket instead; see ``metric_visual.ensure_servers``.
 Reference screenshots are cached by path and file identity, so the eight
 responses in a group reuse one teacher OCR string and one DINOv2 vector.
 Inference uses a free GPU when one has room; otherwise it stays on CPU.
-Weights are the local DINOv2 and EasyOCR files; nothing is downloaded.
+EasyOCR uses WVRL_EASYOCR_DIR when set. DINOv2 loads WVRL_DINO_PATH, or facebook/dinov2-base.
 """
 from __future__ import annotations
 
@@ -27,7 +27,6 @@ os.environ["OPENBLAS_NUM_THREADS"] = str(_THREADS)
 _MIN_FREE_BYTES = 8 * 1024 ** 3
 
 from webvibe_rl.metric_visual import Block, levenshtein_similarity, page_score
-from webvibe_rl.paths import workspace
 
 _READY = False
 _USE_GPU = False
@@ -178,15 +177,16 @@ def _reader():
         import easyocr
 
         _limit_threads()
-        storage = workspace() / "models" / "easyocr" / "model"
-        _READER = easyocr.Reader(
-            ["en"],
-            gpu=_USE_GPU,
-            model_storage_directory=str(storage),
-            download_enabled=False,
-            recog_network="english_g2",
-            verbose=False,
-        )
+        storage = os.environ.get("WVRL_EASYOCR_DIR", "").strip()
+        kwargs = {
+            "gpu": _USE_GPU,
+            "recog_network": "english_g2",
+            "verbose": False,
+        }
+        if storage:
+            kwargs["model_storage_directory"] = storage
+            kwargs["download_enabled"] = False
+        _READER = easyocr.Reader(["en"], **kwargs)
     return _READER
 
 
@@ -195,9 +195,10 @@ def _dino():
     if _DINO is None:
         from transformers import AutoImageProcessor, AutoModel
 
-        path = str(workspace() / "models" / "dinov2-base")
-        processor = AutoImageProcessor.from_pretrained(path, local_files_only=True)
-        model = AutoModel.from_pretrained(path, local_files_only=True)
+        path = os.environ.get("WVRL_DINO_PATH", "facebook/dinov2-base")
+        local_only = os.environ.get("WVRL_DINO_LOCAL_ONLY", "") not in ("", "0", "false", "off")
+        processor = AutoImageProcessor.from_pretrained(path, local_files_only=local_only)
+        model = AutoModel.from_pretrained(path, local_files_only=local_only)
         model.eval()
         if _USE_GPU:
             model.to("cuda")

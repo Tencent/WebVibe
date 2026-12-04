@@ -1,4 +1,4 @@
-"""Region visual score (e1-1).
+"""Region visual score.
 
 The page-level V only looks at the first visit of each distinct page, so the
 state after an in-page interaction (filter, add to cart, open a dialog) is

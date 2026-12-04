@@ -24,7 +24,6 @@ so shutting one replica down during training does not keep sending it traffic.
 from __future__ import annotations
 
 import base64
-import copy
 import fcntl
 import json
 import os
@@ -263,12 +262,10 @@ class Judge:
         self.service = os.environ.get("WVRL_JUDGE_SERVICE", "").strip()
         self.model = model or os.environ.get("WVRL_JUDGE_MODEL", "")
         self.api_key = api_key or os.environ.get("WVRL_JUDGE_API_KEY", "EMPTY")
-        if self.provider not in ("local", "youtu_gateway"):
-            raise JudgeError(f"unknown WVRL_JUDGE_PROVIDER {self.provider!r}")
-        if self.provider == "local" and (not self.base_url or not self.model):
+        if self.provider != "local":
+            raise JudgeError("WVRL_JUDGE_PROVIDER must be local")
+        if not self.base_url or not self.model:
             raise JudgeError("set WVRL_JUDGE_BASE_URL and WVRL_JUDGE_MODEL")
-        if self.provider == "youtu_gateway" and not self.service:
-            raise JudgeError("set WVRL_JUDGE_SERVICE for youtu_gateway")
         self.style = os.environ.get("WVRL_JUDGE_STYLE", "default")
         if self.style not in ("default", "vision2web"):
             raise JudgeError(f"unknown WVRL_JUDGE_STYLE {self.style!r}")
@@ -323,28 +320,6 @@ class Judge:
         """Stream a chat completion and return the answer text, not the reasoning."""
         thinking = os.environ.get("WVRL_JUDGE_THINKING", "1") not in ("0", "false", "off")
         max_tokens = int(os.environ.get("WVRL_JUDGE_MAX_TOKENS", "8192"))
-        if self.provider == "youtu_gateway":
-            try:
-                from webvibe.llm import ChatClient
-                from webvibe.util import load_service
-
-                config = copy.deepcopy(load_service(self.service))
-                if self.model:
-                    config["model"] = self.model
-                client = ChatClient(config)
-                completion = client._complete_messages(
-                    [{"role": "user", "content": content}],
-                    temperature=0.0,
-                    max_tokens=max_tokens,
-                    attempts=max(3, self.retries),
-                    enable_thinking=thinking,
-                    reasoning_effort="none",
-                )
-                return completion.content
-            except Exception as error:  # noqa: BLE001
-                raise JudgeError(
-                    f"gateway judge failed: {type(error).__name__}: {error}"
-                ) from error
         endpoint = base_url or self.base_url
         body = {
             "model": self._model_for(endpoint),

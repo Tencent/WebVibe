@@ -326,34 +326,28 @@ class TaskGroupedBatchSampler(Sampler[list[int]]):
         return self._total_batches
 
 
-# The same workspace is mounted at different absolute prefixes on the login
-# host and on the training pod. Records store whichever prefix wrote them.
-_WORKSPACE_ROOTS = (
-    "/workspace/tencenjiang",
-    "/mnt/sn-or-0004/youtu-vl/tencenjiang",
-)
-
-
 def resolve_image_path(path: str) -> str:
-    """Return a path that exists on this machine, swapping workspace prefixes."""
+    """Return a path that exists on this machine.
+
+    Set WEBVIBE_PATH_ROOTS to os.pathsep-separated directories when a record
+    stores an image path from another checkout. A ``/WebVibe/`` marker in that
+    path is also tried relative to this repository.
+    """
     if os.path.isfile(path):
         return path
-    suffix = None
-    for root in _WORKSPACE_ROOTS:
-        prefix = root if root.endswith("/") else root + "/"
-        if path.startswith(prefix):
-            suffix = path[len(root):]
-            break
-    if suffix is None:
-        marker = "/WebVibe/"
-        index = path.find(marker)
-        if index >= 0:
-            suffix = path[index:]
-    if suffix:
-        for root in _WORKSPACE_ROOTS:
-            candidate = root + suffix
-            if os.path.isfile(candidate):
-                return candidate
+    roots = [item for item in os.environ.get("WEBVIBE_PATH_ROOTS", "").split(os.pathsep) if item]
+    marker = "/WebVibe/"
+    index = path.find(marker)
+    suffix = path[index + len(marker):] if index >= 0 else None
+    repo = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    candidates = []
+    if suffix is not None:
+        candidates.append(os.path.join(repo, suffix))
+        for root_dir in roots:
+            candidates.append(os.path.join(root_dir, suffix))
+    for candidate in candidates:
+        if os.path.isfile(candidate):
+            return candidate
     return path
 
 

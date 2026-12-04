@@ -1,4 +1,4 @@
-"""Map failing steps back to the student's source lines (e1-2).
+"""Map failing steps back to the student's source lines.
 
 For a step that failed, or an in-page state whose region looks off, the
 replay recorded (with ``trace``) the React handler that received the action

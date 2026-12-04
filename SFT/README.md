@@ -1,7 +1,21 @@
-# WebVibe SFT
+# SFT
 
-训练用 ms-swift，入口是 `outputs/swift_run_20260926/launch.sh`。
+Full-parameter supervised fine-tuning with [ms-swift](https://github.com/modelscope/ms-swift). The vision encoder stays frozen.
 
-启动脚本把 `pythonpath/` 放进 `PYTHONPATH`。第一次开训仍会逐条算 token 长度，算完写到 `cache/token_lengths/`。下次数据集文件的大小、修改时间和模板配置都没变时，直接读这份长度，不再编码。设 `WEBVIBE_LENGTH_CACHE=0` 可以关掉。
+`webvibe_sft/records.py` turns one packed `sft/` directory into a training row. `scripts/export_sft_jsonl.py` writes a JSONL from a directory of `site_*/sft` samples:
 
-`webvibe_sft/records.py` 把打包好的 `sft/` 目录写成一条 JSONL。`scripts/export_sft_jsonl.py` 和 `SFT_Gen/scripts/anonymize_packed_sft.py` 都调用它。
+```bash
+python scripts/export_sft_jsonl.py --batch /path/to/sites --output train.jsonl
+```
+
+Train for two epochs on that JSONL:
+
+```bash
+SFT_MODEL=Qwen/Qwen3.5-9B \
+SFT_DATASET=train.jsonl \
+SFT_VAL=val.jsonl \
+SFT_OUTPUT=outputs/sft \
+bash scripts/train.sh
+```
+
+`scripts/train.sh` puts `pythonpath/` on `PYTHONPATH` before Swift starts, so the length cache and full checkpoint save run inside the trainer. Set `SFT_REPORT=swanlab` to log to SwanLab. Checkpoints, datasets, and logs stay outside git.

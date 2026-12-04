@@ -1,9 +1,9 @@
-"""Launch one training mode.
+"""Launch Interactive-SDPO.
 
-    python -m webvibe_rl.launch e1 -- --config ... --model ... --run
+    python -m webvibe_rl.launch -- --config ... --model ... --run
 
-The mode's environment is applied in this process, then execution switches to
-``verl.trainer.main``. ``scripts/train.sh`` is the normal way to call this.
+The training environment is applied in this process, then execution switches
+to ``verl.trainer.main``. ``scripts/train.sh`` is the normal way to call this.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from pathlib import Path
 
 import yaml
 
-from .modes import MODES, environment, get, hook_keys
+from .modes import environment, hook_keys
 
 _PROTECTED_OVERRIDES = {
     "config",
@@ -30,12 +30,11 @@ _PROTECTED_OVERRIDES = {
 
 
 def _help() -> str:
-    lines = ["Usage: python -m webvibe_rl.launch MODE -- [verl arguments]", ""]
-    for mode in MODES.values():
-        lines.append(f"  {mode.name:5}  {mode.summary}")
-    lines.append("")
-    lines.append("e1 prints the command unless you pass --run. e5 exits without starting.")
-    return "\n".join(lines)
+    return "\n".join([
+        "Usage: python -m webvibe_rl.launch -- [verl arguments]",
+        "",
+        "Trains Interactive-SDPO. Prints the command unless you pass --run.",
+    ])
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -90,21 +89,6 @@ def _overrides(values: list[str]) -> list[str]:
     return overrides
 
 
-def _missing_regions() -> str | None:
-    """Region modes silently fall back to page-only V without the backfill."""
-    from .paths import rl_dir
-    from .region import REGIONS_FILE, regions_dir
-
-    root = rl_dir() / "work" / "contracts"
-    contracts = [path for path in root.iterdir() if (path / "semantic_contract.json").is_file()] \
-        if root.is_dir() else []
-    have = sum(1 for path in contracts if (regions_dir(path) / REGIONS_FILE).is_file())
-    if contracts and have >= 0.95 * len(contracts):
-        return None
-    return (f"{have}/{len(contracts)} contracts have {REGIONS_FILE} under {regions_dir(root)}/..; "
-            "run python -m webvibe_rl.cli regions SITE CONTRACT_DIR for each (scripts/parallel.py)")
-
-
 def build_command(argv: list[str]) -> tuple[list[str], str, bool]:
     namespace = _parser().parse_args(argv)
     config = _existing(namespace.config, "config", kind="file")
@@ -135,28 +119,17 @@ def main(argv: list[str] | None = None) -> None:
     if len(argv) < 2 or argv[1] in {"-h", "--help"}:
         print(_help())
         raise SystemExit(0 if len(argv) >= 2 else 2)
-    mode = get(argv[1])
-    rest = argv[2:]
+    rest = argv[1:]
     if rest[:1] == ["--"]:
         rest = rest[1:]
     for key in hook_keys():
         os.environ.pop(key, None)
-    os.environ.update(environment(mode))
+    os.environ.update(environment())
     command, method, dry_run = build_command(rest)
     print(f"method={method} mode={'dry-run' if dry_run else 'run'}")
     print(shlex.join(command))
-    missing = _missing_regions() if mode.region_visual else None
-    if mode.negrl and not missing:
-        from .negrl import negatives_path
-
-        if not negatives_path().is_file():
-            missing = f"{negatives_path()} is missing; run scripts/build_negrl.py"
-    if missing:
-        print(f"warning: {missing}", file=sys.stderr)
     if dry_run:
         return
-    if missing:
-        raise SystemExit(f"{mode.name} cannot start: {missing}")
     os.execv(sys.executable, command)
 
 

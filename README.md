@@ -44,9 +44,31 @@
 
 <h2 id="getting-started">🚀 Getting Started</h2>
 
-- [x] **Dataset (WebVibe-32K)**: [huggingface.co/datasets/Eurayka/WebVibe-32K](https://huggingface.co/datasets/Eurayka/WebVibe-32K)
-- [ ] **Training & Evaluation Code**: Coming soon.
-- [ ] **Model Checkpoints**: Coming soon.
+```bash
+# Install
+pip install -r requirements-sft.txt
+pip install -r requirements-rl.txt
+pip install -e SFT
+
+# Unpack dataset shards from https://huggingface.co/datasets/Eurayka/WebVibe
+cd /path/to/WebVibe-data/WebVibe-32K
+for shard in shards/sites-*.tar; do tar -xf "$shard"; done
+
+# SFT — full-parameter fine-tuning on WebVibe-32K (vision encoder frozen, 2 epochs)
+SFT_MODEL=Qwen/Qwen3.5-9B \
+SFT_DATASET=/path/to/WebVibe-data/WebVibe-32K/train.jsonl \
+SFT_OUTPUT=/path/to/sft-output \
+bash SFT/scripts/train.sh
+
+# RL — Interactive-SDPO (interaction trace + page screenshots)
+MODEL=/path/to/InteractiveCoder-9B-SFT \
+TRAIN_DATA=/path/to/WebVibe-data/RL/rl.jsonl \
+VAL_DATA=/path/to/WebVibe-data/RL/val.jsonl \
+WVRL_JUDGE=on \
+WVRL_JUDGE_BASE_URL=http://127.0.0.1:8000/v1 \
+WVRL_JUDGE_MODEL=your-judge-model \
+bash RL/scripts/train.sh --run
+```
 
 ---
 

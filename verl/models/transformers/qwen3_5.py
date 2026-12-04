@@ -495,7 +495,7 @@ def qwen3_5_model_forward(
 
     Calls self.model (Qwen3_5Model) then self.lm_head to get logits.
     """
-    # e1-3 sets this so the teacher and student forwards keep hidden states.
+    # Interactive-SDPO sets this so the teacher and student forwards keep hidden states.
     # lm_head still has to run once: ZeRO-3 prefetches it, and returning
     # before that call leaves the tied embedding INFLIGHT.
     hidden_only = bool(getattr(self, "_wv_hidden_only", False))

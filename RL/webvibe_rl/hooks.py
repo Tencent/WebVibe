@@ -1,13 +1,13 @@
-"""Trainer hooks selected by ``WVRL_MODE``.
+"""Trainer hooks. Interactive-SDPO uses ``after_reward_sdpo``.
 
 ``after_reward`` appends at most one verified repair per group and flags it
 ``is_oracle_row``. The repaired page is trained under the original prompt; the
-repair dialogue itself is not a training row. ``after_reward_blame`` (e1-2)
-adds no rows and only carries the scorer's blamed lines. ``after_advantage``
-multiplies token advantages on the negative source row when the mode asks for
-credit. ``after_reward_negrl`` / ``after_advantage_negrl`` (negrl, negrl-neg)
-append one repetition-loop row per group, and in negrl its gold window, with
-token advantages written from ``webvibe_rl.negrl``.
+repair dialogue itself is not a training row. ``after_reward_blame`` adds no
+rows and only carries the scorer's blamed lines. ``after_advantage`` multiplies
+token advantages on the negative source row when credit is on.
+``after_reward_negrl`` / ``after_advantage_negrl`` append one repetition-loop
+row per group, and optionally its gold window, with token advantages written
+from ``webvibe_rl.negrl``.
 
 Knobs (all optional):
     WVRL_REPAIR_MAX_PER_GROUP   lowest rows repaired in a group (default 2)
@@ -18,8 +18,8 @@ Knobs (all optional):
     WVRL_REPAIR_TOP_P           default 0.95
     WVRL_REPAIR_FUZZY           search/replace similarity (default 0.85)
     WVRL_CREDIT_ALPHA           credited-token weight (default 5 with normalization, 3 without)
-    WVRL_CREDIT_NORMALIZE       0 keeps raw weights instead of mean 1 (e1-2 sets 0)
-    WVRL_HUNK_K                 hunks re-scored in e4 (default 4)
+    WVRL_CREDIT_NORMALIZE       0 keeps raw weights instead of mean 1
+    WVRL_HUNK_K                 hunks re-scored after a repair (default 4)
     WVRL_REPAIR_DUMP            directory for one JSONL of repair attempts per step
                                 (default work/repairs/<experiment_name>, "0" disables)
     WVRL_REPAIR_BASE_URLS       frozen repair writer (.../v1, comma-separated).
@@ -497,7 +497,7 @@ def _token_lines(tokenizer, text: str, response_ids: list[int]) -> list[int] | N
 
 
 def after_reward_blame(trainer, batch, reward_tensor, reward_metrics: dict) -> tuple[Any, Any, dict[str, float]]:
-    """e1-2: move the scorer's per-line blame into ``wv_credit``. No rows are added."""
+    """Move the scorer's per-line blame into ``wv_credit``. No rows are added."""
     count = len(batch)
     specs = list(reward_metrics.get("credit") or [])
     if len(specs) != count:
@@ -511,7 +511,7 @@ def after_reward_blame(trainer, batch, reward_tensor, reward_metrics: dict) -> t
 
 
 def after_reward_sdpo(trainer, batch, reward_tensor, reward_metrics: dict) -> tuple[Any, Any, dict[str, float]]:
-    """e1-3: keep the interaction trace and the blamed lines. No rows are added.
+    """Keep the interaction trace and the blamed lines. No rows are added.
 
     The GRPO advantages stay uniform. The trace is reread by the actor as the
     teacher prompt; the blamed lines weight that distillation, not the advantage.

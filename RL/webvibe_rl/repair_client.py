@@ -10,9 +10,8 @@ frozen visual model instead:
 
 Endpoints (round-robin):
     WVRL_REPAIR_BASE_URLS   comma-separated .../v1 roots
-                            default: the two Qwen3.8-Flash-Next replicas
-                            "actor" keeps repair on the training policy
-    WVRL_REPAIR_MODEL       default Qwen3.8-Flash-Next
+                            unset, "actor", or "off" keeps repair on the training policy
+    WVRL_REPAIR_MODEL       served model name, required when a repair URL is set
     WVRL_REPAIR_TIMEOUT     seconds per request (default 600)
 """
 from __future__ import annotations
@@ -27,19 +26,10 @@ from typing import Any
 from .images import smart_resize
 from .prompts import INSTRUCTION_V2
 
-DEFAULT_BASE_URLS = (
-    "http://127.0.0.1:8300/v1",
-    "http://127.0.0.1:8301/v1",
-)
-DEFAULT_MODEL = "Qwen3.8-Flash-Next"
-
-
 def repair_base_urls() -> list[str] | None:
     """None means the caller should keep using the training policy."""
     raw = os.environ.get("WVRL_REPAIR_BASE_URLS")
-    if raw is None or raw.strip() == "":
-        return [url.rstrip("/") for url in DEFAULT_BASE_URLS]
-    if raw.strip().lower() in ("actor", "policy", "off", "0"):
+    if raw is None or raw.strip() == "" or raw.strip().lower() in ("actor", "policy", "off", "0"):
         return None
     urls = [part.strip().rstrip("/") for part in raw.split(",") if part.strip()]
     if not urls:
@@ -48,7 +38,10 @@ def repair_base_urls() -> list[str] | None:
 
 
 def repair_model() -> str:
-    return os.environ.get("WVRL_REPAIR_MODEL") or DEFAULT_MODEL
+    model = os.environ.get("WVRL_REPAIR_MODEL", "").strip()
+    if not model:
+        raise ValueError("set WVRL_REPAIR_MODEL")
+    return model
 
 
 def _png_data_url(image: Any) -> str:

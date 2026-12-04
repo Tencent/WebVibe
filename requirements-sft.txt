@@ -1,6 +1,5 @@
 # Python 3.12.14
-# Environment: /workspace/tencenjiang/envs/swift
-# venv created with --system-site-packages from miniconda3/envs/naive
+# ms-swift training environment. Install into a virtualenv; versions are pinned.
 absl-py==2.5.0
 accelerate==1.14.0
 addict==2.4.0

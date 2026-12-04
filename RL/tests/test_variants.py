@@ -1,4 +1,4 @@
-"""Mode switch, repair selection and token credit. No browser and no GPU."""
+"""Interactive-SDPO settings, repair selection and token credit. No browser and no GPU."""
 from __future__ import annotations
 
 import inspect
@@ -9,112 +9,40 @@ from unittest.mock import patch
 
 from webvibe_rl import blame, credit, region, reward, sdpo, select
 from webvibe_rl.hooks import after_reward_sdpo
-from webvibe_rl.modes import MODES, ModeError, environment, get
+from webvibe_rl.modes import environment
 
 
 class Modes(unittest.TestCase):
-    def test_e1_clears_hooks(self):
-        env = environment(get("e1"))
-        self.assertEqual(env["WVRL_POST_REWARD_HOOK"], "none")
-        self.assertEqual(env["WVRL_DETACHED_ORACLE"], "false")
+    def test_interactive_sdpo_environment(self):
+        env = environment()
+        self.assertEqual(env["WVRL_MODE"], "interactive-sdpo")
+        self.assertEqual(env["WVRL_SDPO"], "1")
+        self.assertEqual(env["WVRL_BLAME"], "1")
+        self.assertEqual(env["WVRL_VISUAL_REGION"], "0")
         self.assertEqual(env["WVRL_CREDIT"], "none")
+        self.assertEqual(env["WVRL_CREDIT_NORMALIZE"], "1")
+        self.assertEqual(env["WVRL_POST_REWARD_HOOK"], "webvibe_rl.hooks:after_reward_sdpo")
+        self.assertEqual(env["WVRL_POST_ADVANTAGE_HOOK"], "none")
+        self.assertEqual(env["WVRL_DETACHED_ORACLE"], "false")
+        self.assertEqual(env["WVRL_SCALE_REWARDS"], "true")
+        self.assertEqual(env["WVRL_DIRECTIONAL_GAIN"], "false")
+        self.assertEqual(env["WVRL_SDPO_SYNC_COLLECTIVES"], "1")
+        self.assertNotIn("WVRL_SDPO_COEF", env)
+        self.assertEqual(env["WVRL_SDPO_MAX_TOKENS"], "0")
+        self.assertNotIn("WVRL_SDPO_FAIL_ONLY", env)
+        self.assertNotIn("WVRL_SDPO_FOCUS", env)
+        self.assertEqual(env["WVRL_SDPO_TRACE"], "1")
+        self.assertEqual(env["WVRL_SDPO_IMAGES"], "0")
+        self.assertEqual(env["WVRL_SDPO_SHOTS"], "1")
+        self.assertEqual(env["WVRL_SDPO_RHO"], "0.5")
+        self.assertEqual(env["WVRL_SDPO_IS_CLIP"], "2")
+        self.assertEqual(env["WVRL_SDPO_MAX_LEN"], "65536")
+        self.assertEqual(env["WVRL_SDPO_CHARS"], "0")
+        self.assertEqual(env["WVRL_BLAME_IOU"], "1")
+        self.assertNotIn("WVRL_NEGRL_PAIRED", env)
 
-    def test_repair_modes_share_the_oracle_hook(self):
-        for name in ("e2", "e3", "e4", "e6", "e7"):
-            env = environment(get(name))
-            self.assertEqual(env["WVRL_POST_REWARD_HOOK"], "webvibe_rl.hooks:after_reward")
-            self.assertEqual(env["WVRL_DETACHED_ORACLE"], "true")
-            self.assertEqual(env["WVRL_RETURN_FEEDBACK"], "1")
-        self.assertEqual(environment(get("e2"))["WVRL_CREDIT"], "none")
-        self.assertEqual(environment(get("e3"))["WVRL_CREDIT"], "diff")
-        self.assertEqual(environment(get("e4"))["WVRL_CREDIT"], "hunk")
-
-    def test_scale_switches(self):
-        for name in ("e1", "e2", "e3", "e4"):
-            env = environment(get(name))
-            self.assertEqual(env["WVRL_SCALE_REWARDS"], "true")
-            self.assertEqual(env["WVRL_DIRECTIONAL_GAIN"], "false")
-            self.assertEqual(env["WVRL_ORACLE_SIGMA_NORM"], "false")
-        e6 = environment(get("e6"))
-        self.assertEqual(e6["WVRL_SCALE_REWARDS"], "true")
-        self.assertEqual(e6["WVRL_ORACLE_SIGMA_NORM"], "true")
-        self.assertEqual(e6["WVRL_CREDIT"], "none")
-        e7 = environment(get("e7"))
-        self.assertEqual(e7["WVRL_SCALE_REWARDS"], "false")
-        self.assertEqual(e7["WVRL_DIRECTIONAL_GAIN"], "true")
-        self.assertEqual(e7["WVRL_ORACLE_SIGMA_NORM"], "false")
-
-    def test_e5_is_refused(self):
-        with self.assertRaises(ModeError):
-            environment(get("e5"))
-
-    def test_unknown_mode(self):
-        with self.assertRaises(ModeError):
-            get("e9")
-
-    def test_every_mode_is_listed(self):
-        self.assertEqual(set(MODES), {"e1", "e1-1", "e1-2", "e1-3", "e1-4", "e2", "e3", "e4", "e5", "e6", "e7",
-                                      "negrl", "negrl-neg"})
-
-    def test_negrl_modes(self):
-        paired = environment(get("negrl"))
-        self.assertEqual(paired["WVRL_POST_REWARD_HOOK"], "webvibe_rl.hooks:after_reward_negrl")
-        self.assertEqual(paired["WVRL_POST_ADVANTAGE_HOOK"], "webvibe_rl.hooks:after_advantage_negrl")
-        self.assertEqual(paired["WVRL_DETACHED_ORACLE"], "false")
-        self.assertEqual(paired["WVRL_SCALE_REWARDS"], "true")
-        self.assertEqual(paired["WVRL_NEGRL_PAIRED"], "1")
-        self.assertEqual(paired["WVRL_SDPO"], "0")
-        self.assertEqual(environment(get("negrl-neg"))["WVRL_NEGRL_PAIRED"], "0")
-        self.assertNotIn("WVRL_NEGRL_PAIRED", environment(get("e1")))
-
-    def test_region_modes(self):
-        self.assertEqual(environment(get("e1"))["WVRL_VISUAL_REGION"], "0")
-        e11 = environment(get("e1-1"))
-        self.assertEqual(e11["WVRL_VISUAL_REGION"], "1")
-        self.assertEqual(e11["WVRL_BLAME"], "0")
-        self.assertEqual(e11["WVRL_POST_REWARD_HOOK"], "none")
-        self.assertEqual(e11["WVRL_DETACHED_ORACLE"], "false")
-        e12 = environment(get("e1-2"))
-        self.assertEqual(e12["WVRL_VISUAL_REGION"], "1")
-        self.assertEqual(e12["WVRL_BLAME"], "1")
-        self.assertEqual(e12["WVRL_CREDIT_NORMALIZE"], "0")
-        self.assertEqual(e12["WVRL_POST_REWARD_HOOK"], "webvibe_rl.hooks:after_reward_blame")
-        self.assertEqual(e12["WVRL_POST_ADVANTAGE_HOOK"], "webvibe_rl.hooks:after_advantage")
-        self.assertEqual(e12["WVRL_DETACHED_ORACLE"], "false")
-        self.assertEqual(environment(get("e3"))["WVRL_CREDIT_NORMALIZE"], "1")
-        self.assertEqual(environment(get("e1"))["WVRL_SDPO"], "0")
-        e13 = environment(get("e1-3"))
-        self.assertEqual(e13["WVRL_SDPO"], "1")
-        self.assertEqual(e13["WVRL_BLAME"], "1")
-        self.assertEqual(e13["WVRL_VISUAL_REGION"], "0")
-        self.assertEqual(e13["WVRL_POST_REWARD_HOOK"], "webvibe_rl.hooks:after_reward_sdpo")
-        self.assertEqual(e13["WVRL_POST_ADVANTAGE_HOOK"], "none")
-        self.assertEqual(e13["WVRL_DETACHED_ORACLE"], "false")
-        self.assertEqual(e13["WVRL_CREDIT_NORMALIZE"], "1")
-        self.assertEqual(e13["WVRL_SDPO_SYNC_COLLECTIVES"], "1")
-        self.assertNotIn("WVRL_SDPO_COEF", e13)
-        self.assertNotIn("WVRL_SDPO_IMAGES", e13)
-        e14 = environment(get("e1-4"))
-        self.assertEqual(e14["WVRL_SDPO"], "1")
-        self.assertEqual(e14["WVRL_POST_REWARD_HOOK"], "webvibe_rl.hooks:after_reward_sdpo")
-        self.assertEqual(e14["WVRL_POST_ADVANTAGE_HOOK"], "none")
-        self.assertNotIn("WVRL_SDPO_COEF", e14)
-        self.assertEqual(e14["WVRL_SDPO_MAX_TOKENS"], "0")
-        self.assertNotIn("WVRL_SDPO_FAIL_ONLY", e14)
-        self.assertNotIn("WVRL_SDPO_FOCUS", e14)
-        self.assertEqual(e14["WVRL_SDPO_TRACE"], "1")
-        self.assertEqual(e14["WVRL_SDPO_IMAGES"], "0")
-        self.assertEqual(e14["WVRL_SDPO_SHOTS"], "1")
-        self.assertEqual(e14["WVRL_SDPO_RHO"], "0.5")
-        self.assertEqual(e14["WVRL_SDPO_IS_CLIP"], "2")
-        self.assertEqual(e14["WVRL_SDPO_MAX_LEN"], "65536")
-        self.assertEqual(e14["WVRL_SDPO_CHARS"], "0")
-        self.assertEqual(e14["WVRL_BLAME_IOU"], "1")
-        self.assertNotIn("WVRL_SDPO_CHARS", e13)
-        self.assertNotIn("WVRL_SDPO_SHOTS", e13)
-
-    def test_e1_score_ignores_the_region_env(self):
-        # A shell that exported the e1-1 flag must not change a direct e1 score.
+    def test_score_ignores_the_region_env(self):
+        # A shell that exported region scoring must not change a direct score.
         self.assertIs(inspect.signature(reward.score).parameters["regions"].default, False)
         self.assertIs(inspect.signature(reward.score).parameters["trace"].default, False)
         os.environ["WVRL_VISUAL_REGION"] = "1"

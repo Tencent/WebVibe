@@ -67,11 +67,11 @@ def _apply_oracle_reward_control(
     match, which must keep its full reward.
 
     Env knobs (disabled by default):
-      ORARL_ORACLE_REWARD_SCALE  multiply the oracle overall by this value
-      ORARL_ORACLE_REWARD_CAP    cap the oracle overall after scaling
+      WEBVIBE_ORACLE_REWARD_SCALE  multiply the oracle overall by this value
+      WEBVIBE_ORACLE_REWARD_CAP    cap the oracle overall after scaling
 
     Example for tracking: an exact annotation normally scores overall=1.5.
-    ORARL_ORACLE_REWARD_CAP=1.25 keeps it a positive anchor while preventing it
+    WEBVIBE_ORACLE_REWARD_CAP=1.25 keeps it a positive anchor while preventing it
     from dominating the group standard deviation and the selection step under
     aggressive reward shaping.
     """
@@ -81,8 +81,8 @@ def _apply_oracle_reward_control(
     if not isinstance(score, dict) or "overall" not in score:
         return score
 
-    scale = _float_env("ORARL_ORACLE_REWARD_SCALE", 1.0)
-    cap = _float_env("ORARL_ORACLE_REWARD_CAP", None)
+    scale = _float_env("WEBVIBE_ORACLE_REWARD_SCALE", 1.0)
+    cap = _float_env("WEBVIBE_ORACLE_REWARD_CAP", None)
     if scale is None:
         scale = 1.0
 

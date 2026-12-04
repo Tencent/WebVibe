@@ -12,9 +12,9 @@ Environment knobs:
     WVRL_SHOTS_ROOT       where screenshots are written during scoring (default /tmp)
     WVRL_METRIC_SERVERS   persistent OCR + DINOv2 servers (default one per GPU, 0 = one
                           worker process per response as before)
-    WVRL_VISUAL_REGION    1 = V also scores in-page states on their region (e1-1)
-    WVRL_BLAME            1 = return per-line responsibility as ``credit`` (e1-2)
-    WVRL_SDPO             1 = also return the privileged interaction trace (e1-3)
+    WVRL_VISUAL_REGION    1 = V also scores in-page states on their region
+    WVRL_BLAME            1 = return per-line responsibility as ``credit``
+    WVRL_SDPO             1 = also return the privileged interaction trace
 """
 from __future__ import annotations
 

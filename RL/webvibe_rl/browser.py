@@ -1,6 +1,6 @@
 """Browser, static server and page setup shared by compile and replay.
 
-The frozen viewport, locale and settle time match SFT_Gen's runtime config so
+The frozen viewport, locale and settle time match the benchmark runtime so
 teacher and student pages are rendered under the same conditions.
 """
 from __future__ import annotations
