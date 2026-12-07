@@ -7,7 +7,7 @@
 <div align="center">
 
 <a href="https://arxiv.org/abs/2611.34292"><img src="https://img.shields.io/badge/arXiv-2611.34292-b31b1b?style=flat-square&logo=arxiv&logoColor=white" alt="arXiv: 2611.34292"></a>
-<a href="https://huggingface.co/datasets/Eurayka/WebVibe-32K"><img src="https://img.shields.io/badge/Dataset-WebVibe--32K-ffcc4d?style=flat-square&logo=huggingface&logoColor=black" alt="Dataset: WebVibe-32K"></a>
+<img src="https://img.shields.io/badge/Dataset-Coming%20soon-ffcc4d?style=flat-square" alt="Dataset: Coming soon">
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1B3A6B?style=flat-square" alt="License: MIT"></a>
 
 </div>
@@ -35,7 +35,7 @@
 <h2 id="highlights">✨ Highlights</h2>
 
 - **Reverse synthesis (`Y → X`) with browser replay.** Instead of fixing specifications before code execution, **WebVibe** compiles planned routes and stateful widgets into executable contracts, verifies non-trivial DOM and visual state changes in headless Chromium, and derives `(Text, Visual, Asset)` strictly from replay-confirmed states.
-- **WebVibe-32K.** We release **31,542** verified multi-page interactive websites across 92 domains with anonymized visual asset contact sheets for supervised fine-tuning: [Eurayka/WebVibe-32K](https://huggingface.co/datasets/Eurayka/WebVibe-32K).
+- **WebVibe-32K.** **31,542** verified multi-page interactive websites across 92 domains with anonymized visual asset contact sheets for supervised fine-tuning. Coming soon.
 - **Interactive-SDPO.** Pairing gated browser-replay GRPO with a weight-sharing self-teacher conditioned on the replay interaction trace and a `2×2` before/after state-transition montage turns failed actions into dense token-level reverse-KL supervision at **zero inference-time overhead**.
 - **Strong one-shot interactive generation.** **InteractiveCoder-9B** nearly **3×** its base functional score on **Vision2Web L2** (`20.2` → **`55.2`** FS, **`48.2`** Avg) and reaches **`77.38`** (**`72.89`** for 4B) on **WebVibeBench**, outperforming frontier one-shot baselines by **+23** points.
 - **Single-pass efficiency.** Grounding local photos, icons, and fonts directly from rendered contact sheets in one pass (~61K tokens), **InteractiveCoder-9B** matches the 1T-parameter Kimi-K2.5 coding agent on Vision2Web L2 with **111× fewer parameters** and **78× fewer tokens**.
@@ -50,7 +50,7 @@ pip install -r requirements-sft.txt
 pip install -r requirements-rl.txt
 pip install -e SFT
 
-# Unpack dataset shards from https://huggingface.co/datasets/Eurayka/WebVibe
+# Dataset coming soon. Unpack shards inside WebVibe-32K:
 cd /path/to/WebVibe-data/WebVibe-32K
 for shard in shards/sites-*.tar; do tar -xf "$shard"; done
 
